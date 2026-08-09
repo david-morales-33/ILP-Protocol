@@ -1,4 +1,4 @@
-#include "PairingResponse.hpp"
+#include "inklink/protocol/PairingResponse.hpp"
 
 namespace inklink::protocol
 {
