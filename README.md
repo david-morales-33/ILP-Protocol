@@ -1,4 +1,4 @@
-# InkLink Protocol
+# InkLink Protocol (ILP)
 
 **Versión:** 1.0  
 **Protocolo:** InkLink Communication Protocol v1  
@@ -77,7 +77,6 @@ La librería es responsable exclusivamente de la capa de protocolo.
 - flags;
 - identificadores de dispositivo;
 - versiones del protocolo;
-- DTOs pertenecientes al protocolo;
 - serialización;
 - deserialización;
 - lectura y escritura binaria;
@@ -92,7 +91,7 @@ La librería es responsable exclusivamente de la capa de protocolo.
 
 ### No incluye
 
-- ESP-NOW;
+- Microcontrollador;
 - BLE;
 - Wi-Fi;
 - Serial;
@@ -112,7 +111,7 @@ La librería es responsable exclusivamente de la capa de protocolo.
 La librería puede utilizarse, por ejemplo, desde:
 
 ```text
-Firmware ESP32
+Firmware de microcontroladores 
 Desktop application
 Mobile application
 CLI
@@ -141,7 +140,7 @@ Protocol
 Y el transporte decide posteriormente:
 
 ```text
-bytes ──> ESP-NOW
+bytes ──> Microcontrolador
 bytes ──> BLE
 bytes ──> Serial
 bytes ──> TCP
@@ -152,14 +151,6 @@ bytes ──> TCP
 ## 3.2 Determinismo
 
 Una misma estructura debe producir exactamente la misma secuencia de bytes.
-
-Por ejemplo:
-
-```cpp
-PedalState state;
-```
-
-debe producir un payload determinista.
 
 Esto permite:
 
@@ -212,14 +203,12 @@ Un objeto del protocolo representa información que debe cruzar la red.
 Ejemplos:
 
 ```text
-PedalState
-MachineConfiguration
 PairingRequest
 PairingResponse
 PairingComplete
 ```
 
-El SDK puede convertir estos objetos en modelos de dominio más ricos, pero el protocolo no debe depender de esos modelos.
+La implimentaciones pueden convertir estos objetos en modelos de dominio más ricos, pero el protocolo no debe depender de esos modelos.
 
 ---
 
@@ -234,7 +223,7 @@ La dirección de dependencia es:
              │
              ▼
 ┌─────────────────────────┐
-│      InkLink SDK        │
+│   Implementacion (API)  │
 │       / core            │
 └────────────┬────────────┘
              │
@@ -249,7 +238,7 @@ La dirección de dependencia es:
 └─────────────────────────┘
 ```
 
-El protocolo **nunca depende del SDK**.
+El protocolo **nunca depende de la implementación**.
 
 Esto permite utilizarlo directamente:
 
@@ -276,7 +265,7 @@ El `PacketHeader` tiene tamaño fijo.
 El payload tiene tamaño variable.
 
 ```text
-┌─────────────────────────────────────────────────────────────┐
+┌──────────────────────────────────────────────────────────────┐
 │                     PacketHeader (28 bytes)                  │
 ├──────────┬──────────┬──────────┬──────────┬──────────────────┤
 │ magic    │ version  │ type     │ flags    │ priority         │
@@ -284,12 +273,12 @@ El payload tiene tamaño variable.
 ├──────────┴──────────┴──────────┴──────────┴──────────────────┤
 │ sequence │ source (DeviceId)   │ destination (DeviceId)      │
 │ 2 bytes  │ 8 bytes             │ 8 bytes                     │
-├──────────┼─────────────────────┼─────────────────────────────┤
-│ payloadSize │ crc16                                          │
-│ 2 bytes     │ 2 bytes                                        │
-├─────────────┴────────────────────────────────────────────────┤
-│                     Payload (0-222 bytes)                     │
-│                    Binario / big-endian                       │
+├──────────┴─────────────────────┴─────────────────────────────┤
+│ payloadSize                    │ crc16                       │
+│ 2 bytes                        │ 2 bytes                     │
+├────────────────────────────────┴─────────────────────────────┤
+│                     Payload (0-222 bytes)                    │
+│                    Binario / big-endian                      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -382,7 +371,7 @@ Identifica qué mensaje contiene el payload.
 Ejemplo:
 
 ```text
-0x08 → PedalState
+0x07 → OPERATION
 ```
 
 El parser debe validar que el tipo sea conocido antes de delegar la decodificación del payload.
@@ -403,7 +392,7 @@ No deben utilizarse para transportar información específica de un transporte c
 
 Representa la importancia temporal del paquete.
 
-La prioridad puede ser utilizada posteriormente por el SDK o el transporte para decidir cómo gestionar colas, retransmisiones o congestión.
+La prioridad puede ser utilizada posteriormente por la implementación o el transporte para decidir cómo gestionar colas, retransmisiones o congestión.
 
 El protocolo únicamente define su significado.
 
@@ -422,7 +411,7 @@ Puede utilizarse para:
 - implementar ACK/NACK;
 - depurar comunicación.
 
-El protocolo transporta el número, pero la política de utilización pertenece al SDK o a la capa de transporte.
+El protocolo transporta el número, pero la política de utilización pertenece a la implementación o a la capa de transporte.
 
 ---
 
@@ -444,10 +433,10 @@ Por ejemplo:
 ```text
 DeviceId
     ↓
-ESP-NOW MAC
+Microcontrolador
 ```
 
-La asociación entre identidad lógica y dirección física pertenece al SDK/transporte, no al protocolo.
+La asociación entre identidad lógica y dirección física pertenece a la API de implementación/transporte, no al protocolo.
 
 ---
 
@@ -461,13 +450,13 @@ Ejemplo:
 PacketHeader
       │
       ▼
-type = PedalState
+type = OPERATION
       │
       ▼
 Payload
       │
-      ├── pressed
-      └── pressure
+      ├── PEDAL_STATE
+      └── CONFIGURATION_DEVICE
 ```
 
 El payload debe ser:
@@ -528,18 +517,17 @@ La versión 1 define los siguientes tipos:
 
 | Tipo | Código | Plano | Descripción |
 |---|---:|---|---|
-| `Unknown` | `0x00` | — | Tipo no reconocido |
-| `DiscoveryRequest` | `0x01` | Control | Solicitud de descubrimiento |
-| `DiscoveryResponse` | `0x02` | Control | Información del dispositivo |
-| `PairingRequest` | `0x03` | Control | Solicitud de vinculación |
-| `PairingResponse` | `0x04` | Control | Respuesta de vinculación |
-| `PairingComplete` | `0x05` | Control | Confirmación final |
-| `Heartbeat` | `0x06` | Operativo | Señal periódica de vida |
-| `ConfigurationUpdate` | `0x07` | Operativo | Configuración completa |
-| `PedalState` | `0x08` | Operativo | Estado del pedal |
-| `Ack` | `0x09` | Control | Confirmación positiva |
-| `Nack` | `0x0A` | Control | Confirmación negativa |
-| `Diagnostics` | `0x0B` | Bulk | Información diagnóstica |
+| `UNKNOWN` | `0x00` | — | Tipo no reconocido |
+| `DISCOVERY_REQUEST` | `0x01` | Control | Solicitud de descubrimiento |
+| `DISCOVERY_RESPONSE` | `0x02` | Control | Información del dispositivo |
+| `PAIRING_REQUEST` | `0x03` | Control | Solicitud de vinculación |
+| `PAIRING_RESPONSE` | `0x04` | Control | Respuesta de vinculación |
+| `PAIRING_COMPLETED` | `0x05` | Control | Confirmación final |
+| `HEARTBEAT` | `0x06` | Operativo | Señal periódica de vida |
+| `OPEREATIVE` | `0x07` | Operativo | Estado del pedal |
+| `ACK` | `0x08` | Control | Confirmación positiva |
+| `NACK` | `0x09` | Control | Confirmación negativa |
+| `DIANOSTICS` | `0x0A` | Bulk | Información diagnóstica |
 
 Los códigos asignados forman parte del contrato binario.
 
@@ -553,10 +541,10 @@ La versión 1 define cuatro niveles:
 
 | Prioridad | Uso |
 |---|---|
-| `Critical` | Seguridad, parada, eventos críticos |
-| `Realtime` | Estado operativo en tiempo real |
-| `Control` | Pairing, discovery, ACK/NACK |
-| `Bulk` | Diagnóstico y datos de baja prioridad |
+| `CRITICAL` | Seguridad, parada, eventos críticos |
+| `REALTIME` | Estado operativo en tiempo real |
+| `CONTROL` | Pairing, discovery, ACK/NACK |
+| `BULK` | Diagnóstico y datos de baja prioridad |
 
 Es importante distinguir:
 
@@ -568,56 +556,13 @@ Transport Queue Policy
 
 El protocolo indica la importancia del mensaje.
 
-El SDK/transporte decide qué hacer con esa información.
+La API/transporte decide qué hacer con esa información.
 
 ---
 
 # 11. Mensajes del Protocolo
 
 La librería contiene DTOs específicos del wire protocol.
-
-### Estado del pedal
-
-```cpp
-PedalState
-```
-
-Representa el estado transmitido por el pedal.
-
-Su responsabilidad es representar únicamente la información necesaria para el mensaje.
-
----
-
-### Configuración de máquina
-
-```cpp
-MachineConfiguration
-```
-
-Representa la configuración operativa que debe conocer la máquina.
-
-La filosofía del protocolo es preferir mensajes de estado completos sobre comandos imperativos.
-
-Por ejemplo:
-
-```text
-ConfigurationUpdate
-```
-
-representa una configuración.
-
-No se define el protocolo como una colección de comandos de hardware como:
-
-```text
-StartMotor
-SetVoltage
-IncreaseVoltage
-DecreaseVoltage
-```
-
-La intención es que los dispositivos reciban un estado y decidan cómo aplicarlo.
-
----
 
 ### Pairing
 
@@ -857,19 +802,16 @@ para representar operaciones que pueden fallar.
 Los errores de protocolo incluyen, entre otros:
 
 ```text
-Ok
-InvalidPacket
-InvalidVersion
-InvalidMagic
-InvalidCRC
-InvalidSize
-InvalidType
-PacketTooLarge
-Timeout
-DeviceNotFound
-TransportError
-SafetyStop
-Unknown
+OK 
+INVALID_PACKET
+INVALID_VERSION
+INVALID_PACKET_TYPE
+INVALID_COMMAND
+INVALID_PAYLOAD
+BUFFER_TOO_SMALL
+BUFFER_OVER_FLOW
+INVALID_CRC
+UNKNOWN
 ```
 
 No todos los códigos necesariamente pertenecen exclusivamente al wire format; algunos pueden ser compartidos con capas superiores.
@@ -910,7 +852,7 @@ Un ciclo completo de transmisión tiene cuatro etapas:
 
 ```text
 ┌───────────────┐
-│ Domain / SDK  │
+│ Domain / API  │
 └───────┬───────┘
         │
         │ Message
@@ -950,7 +892,7 @@ Un ciclo completo de transmisión tiene cuatro etapas:
           │ Message
           ▼
 ┌────────────────────┐
-│ Domain / SDK       │
+│ Domain / API       │
 └────────────────────┘
 ```
 
@@ -1039,8 +981,6 @@ lib/protocol/
 │           ├── Version.hpp
 │           ├── Expected.hpp
 │           ├── Result.hpp
-│           ├── PedalState.hpp
-│           ├── MachineConfiguration.hpp
 │           ├── PairingRequest.hpp
 │           ├── PairingResponse.hpp
 │           └── PairingComplete.hpp
@@ -1051,12 +991,10 @@ lib/protocol/
 │   ├── Crc16.cpp
 │   ├── DeviceId.cpp
 │   ├── DeviceType.cpp
-│   ├── MachineConfiguration.cpp
 │   ├── Packet.cpp
 │   ├── PacketBuilder.cpp
 │   ├── PacketParser.cpp
 │   ├── PacketSerializer.cpp
-│   ├── PedalState.cpp
 │   ├── ProtocolMessages.cpp
 │   ├── PairingRequest.cpp
 │   ├── PairingResponse.cpp
@@ -1098,12 +1036,12 @@ Esto permite compilar y probar el protocolo fuera del hardware objetivo.
 
 ---
 
-# 20. Relación con InkLink SDK
+# 20. Relación con las APIs de implementación
 
 El SDK utiliza el protocolo como una dependencia.
 
 ```text
-                 InkLink SDK
+            APIs de implementacion
                       │
           ┌───────────┴───────────┐
           │                       │
@@ -1115,7 +1053,7 @@ El SDK utiliza el protocolo como una dependencia.
    InkLink Protocol
 ```
 
-El SDK puede ofrecer una API de alto nivel:
+See debe integrar como una API de alto nivel:
 
 ```cpp
 pedal.setState(...);
@@ -1140,9 +1078,9 @@ El usuario del SDK no necesita conocer estos detalles.
 
 ---
 
-## 20.1 Por qué el protocolo está separado
+## 20.1 Por qué el protocolo está desacoplado
 
-La separación permite:
+El desacoplamiento permite:
 
 ### Reutilización
 
@@ -1160,7 +1098,7 @@ InkLink Protocol
 El protocolo puede implementarse sobre:
 
 ```text
-ESP-NOW
+Microcontrolador
 BLE
 Serial
 USB
@@ -1172,88 +1110,15 @@ sin modificar el wire format.
 
 ### Evolución independiente
 
-El SDK puede cambiar su arquitectura interna sin modificar necesariamente el protocolo.
+Las APIs pueden cambiar su arquitectura interna sin modificar necesariamente el protocolo.
 
 De igual forma, una nueva aplicación puede consumir el protocolo sin incorporar todo el SDK.
 
 ---
 
-# 21. Reglas para Extender el Protocolo
-
-Antes de agregar un nuevo mensaje, deben responderse estas preguntas:
-
-1. ¿La información realmente debe cruzar el límite del dispositivo?
-2. ¿Pertenece al wire protocol o solamente al dominio?
-3. ¿Necesita un nuevo `PacketType`?
-4. ¿Puede representarse como extensión de un mensaje existente?
-5. ¿Cuál es su tamaño máximo?
-6. ¿Cuál es su prioridad?
-7. ¿Necesita ACK/NACK?
-8. ¿Es crítico, realtime, control o bulk?
-9. ¿Cómo se serializan sus campos?
-10. ¿Cómo se comportará una implementación que no conoce el mensaje?
-
----
-
-## 21.1 No agregar lógica de negocio al protocolo
-
-Evitar:
-
-```cpp
-protocol::Machine::startMotor();
-```
-
-Preferir:
-
-```cpp
-protocol::MachineConfiguration
-```
-
-El protocolo transporta información.
-
-El SDK interpreta esa información y ejecuta la lógica correspondiente.
-
----
-
-## 21.2 No acoplar el protocolo al hardware
-
-Evitar:
-
-```cpp
-protocol::EspNowPacket
-protocol::BlePacket
-protocol::WifiPacket
-```
-
-El protocolo debe trabajar con:
-
-```cpp
-Packet
-ByteBuffer
-DeviceId
-```
-
-El transporte decide cómo esos bytes llegan a destino.
-
----
-
-## 21.3 Mantener el wire format explícito
-
-Toda modificación del formato debe actualizar:
-
-- documentación;
-- constantes;
-- serializer;
-- parser;
-- codecs;
-- tests;
-- versión del protocolo cuando corresponda.
-
----
-
 # Resumen
 
-InkLink Protocol es la capa responsable del **contrato binario de comunicación** del ecosistema.
+InkLink Protocol es la capa responsable del **contrato binario de comunicación**.
 
 Su responsabilidad puede resumirse como:
 
@@ -1285,6 +1150,6 @@ Su responsabilidad puede resumirse como:
 
 La regla arquitectónica fundamental es:
 
-> **InkLink Protocol define cómo se comunican los dispositivos; InkLink SDK define qué hacen los dispositivos con esa información.**
+> **InkLink Protocol define cómo se comunican los dispositivos; una API de alto nivel define qué hacen los dispositivos con esa información.**
 
 El protocolo debe permanecer pequeño, determinista, portable y completamente independiente del transporte y de la lógica de negocio.

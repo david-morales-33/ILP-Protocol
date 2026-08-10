@@ -11,11 +11,11 @@ namespace inklink::protocol
         DISCOVERY_RESPONSE = 0x02,
         PAIRING_REQUEST = 0x03,
         PAIRING_RESPONSE = 0x04,
-        PAIRING_COMPLETED = 0x05,
+        PAIRING_COMPLETE = 0x05,
         HEARTBEAT = 0x06,
         OPERATION = 0x07,
-        ACK = 0x09,
-        NACK = 0x0A,
-        DIAGNOSTICS = 0x0B
+        ACK = 0x08,
+        NACK = 0x09,
+        DIAGNOSTICS = 0x0A
     };
 }
