@@ -13,6 +13,5 @@ void loop() {
         .source(DeviceId())
         .destination(DeviceId())
         .build();
-    
 }
 

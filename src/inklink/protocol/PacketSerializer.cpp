@@ -11,25 +11,15 @@ namespace inklink::protocol
         const Payload &payload = packet.getPayload();
 
         if (header.magic != PACKET_MAGIC)
-        {
             return Result::INVALID_PACKET;
-        }
         if (header.protocolVersion != PROTOCOL_VERSION)
-        {
             return Result::INVALID_VERSION;
-        }
         if (header.type == PacketType::UNKNOWN)
-        {
             return Result::INVALID_PACKET_TYPE;
-        }
         if (!header.source.isValid() || !header.destination.isValid())
-        {
             return Result::INVALID_PACKET;
-        }
         if (payload.size() > MAX_PACKET_SIZE - PACKET_HEADER_SIZE)
-        {
             return Result::BUFFER_OVER_FLOW;
-        }
 
         ByteWriter writer;
         writer.writeU16(header.magic);

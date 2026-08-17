@@ -30,7 +30,6 @@
 18. [Estructura de la Librería](#18-estructura-de-la-librería)
 19. [Uso Independiente](#19-uso-independiente)
 20. [Relación con InkLink SDK](#20-relación-con-inklink-sdk)
-21. [Reglas para Extender el Protocolo](#21-reglas-para-extender-el-protocolo)
 
 ---
 
@@ -47,7 +46,7 @@ El protocolo no decide cómo se transmite un paquete.
 Por lo tanto:
 
 ```text
-                InkLink SDK
+                    API
                      │
                      ▼
               InkLink Protocol
@@ -91,7 +90,7 @@ La librería es responsable exclusivamente de la capa de protocolo.
 
 ### No incluye
 
-- Microcontrollador;
+- Micro controllador;
 - BLE;
 - Wi-Fi;
 - Serial;
@@ -524,7 +523,7 @@ La versión 1 define los siguientes tipos:
 | `PAIRING_RESPONSE` | `0x04` | Control | Respuesta de vinculación |
 | `PAIRING_COMPLETED` | `0x05` | Control | Confirmación final |
 | `HEARTBEAT` | `0x06` | Operativo | Señal periódica de vida |
-| `OPEREATIVE` | `0x07` | Operativo | Estado del pedal |
+| `OPEREATIVE` | `0x07` | Operativo | Estado operativo de dispositivos |
 | `ACK` | `0x08` | Control | Confirmación positiva |
 | `NACK` | `0x09` | Control | Confirmación negativa |
 | `DIANOSTICS` | `0x0A` | Bulk | Información diagnóstica |
@@ -1038,7 +1037,7 @@ Esto permite compilar y probar el protocolo fuera del hardware objetivo.
 
 # 20. Relación con las APIs de implementación
 
-El SDK utiliza el protocolo como una dependencia.
+La API utiliza el protocolo como una dependencia.
 
 ```text
             APIs de implementacion
@@ -1098,7 +1097,7 @@ InkLink Protocol
 El protocolo puede implementarse sobre:
 
 ```text
-Microcontrolador
+Micro controlador
 BLE
 Serial
 USB
