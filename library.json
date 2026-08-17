@@ -1,8 +1,19 @@
 {
     "name": "inklink-protocol",
     "version": "1.0.0",
-    "build": {
-        "includeDir": "include",
-        "srcDir": "src"
-    }
+    "description": "Generic InkLink binary communication protocol",
+    "keywords": [
+        "protocol",
+        "communication",
+        "binary",
+        "embedded"
+    ],
+    "authors": [
+        {
+            "name": "David Morales"
+        }
+    ],
+    "license": "MIT",
+    "frameworks": "*",
+    "platforms": "*"
 }
