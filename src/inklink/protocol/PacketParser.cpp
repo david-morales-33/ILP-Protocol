@@ -9,11 +9,8 @@ namespace inklink::protocol
     {
         switch (type)
         {
-        case PacketType::DISCOVERY_REQUEST:
-        case PacketType::DISCOVERY_RESPONSE:
-        case PacketType::PAIRING_REQUEST:
-        case PacketType::PAIRING_RESPONSE:
-        case PacketType::PAIRING_COMPLETE:
+        case PacketType::DISCOVERY:
+        case PacketType::PAIRING:
         case PacketType::HEARTBEAT:
         case PacketType::OPERATION:
         case PacketType::ACK:

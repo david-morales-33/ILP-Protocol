@@ -23,4 +23,3 @@
 #include "PairingRequest.hpp"
 #include "PairingResponse.hpp"
 #include "PairingComplete.hpp"
-#include "ProtocolMessages.hpp"

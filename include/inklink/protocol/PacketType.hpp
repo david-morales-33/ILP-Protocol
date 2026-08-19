@@ -7,15 +7,12 @@ namespace inklink::protocol
     enum class PacketType : uint8_t
     {
         UNKNOWN = 0x00,
-        DISCOVERY_REQUEST = 0x01,
-        DISCOVERY_RESPONSE = 0x02,
-        PAIRING_REQUEST = 0x03,
-        PAIRING_RESPONSE = 0x04,
-        PAIRING_COMPLETE = 0x05,
-        HEARTBEAT = 0x06,
-        OPERATION = 0x07,
-        ACK = 0x08,
-        NACK = 0x09,
-        DIAGNOSTICS = 0x0A
+        DISCOVERY = 0x01,
+        PAIRING = 0x02,
+        HEARTBEAT = 0x03,
+        OPERATION = 0x04,
+        ACK = 0x05,
+        NACK = 0x06,
+        DIAGNOSTICS = 0x07
     };
 }
