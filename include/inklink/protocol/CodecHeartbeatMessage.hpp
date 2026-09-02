@@ -15,6 +15,7 @@ namespace inklink::protocol
 
     class CodecHeartbeatMessage
     {
+    public:
         static Payload encode(const Heartbeat &message);
         static Expected<Heartbeat> decodeHeartbeat(const Payload &payload);
     };
